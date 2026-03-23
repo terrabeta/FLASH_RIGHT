@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="el">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Flash.gr News Wall</title>
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+            body {
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+                height: 100vh;
+                width: 100vw;
+                font-family: "Inter", sans-serif;
+                background-color: #fff;
+                display: flex;
+            }
+            /* Left Panel - Video Wall */
+            #video-wall {
+                width: 50%;
+                height: 100%;
+                background-color: #000;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr 1fr 1fr;
+                background-color: #1a1a1a;
+                border-right: solid 5px #fdd935;
+            }
+            .video-cell {
+                position: relative;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                background: #000;
+                overflow: hidden;
+            }
+            .video-wrapper {
+                flex: 1;
+                width: 100%;
+                position: relative;
+                background-color: #000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+            }
+            /* 16:9 Aspect Ratio Container */
+            .video-aspect-ratio {
+                position: relative;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            video {
+                max-width: 100%;
+                max-height: 100%;
+                width: auto;
+                height: auto;
+                aspect-ratio: 16 / 9;
+                object-fit: contain;
+            }
+            .video-label {
+                background-color: #1a1a1a;
+                color: white;
+                text-align: center;
+                font-weight: 700;
+                font-size: 2.5vh;
+                padding: 2.1vh 0;
+                width: 100%;
+                text-transform: uppercase;
+                flex-shrink: 0;
+                border-top: 5px solid #fdd935;
+            }
+            /* Right Panel - News Feed */
+            #news-feed {
+                width: 50%;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                background-color: #fff;
+                overflow: hidden;
+            }
+            .iframe-container {
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                position: relative;
+            }
+            #news-feed iframe {
+                border: none;
+                width: 100%;
+                height: 100%;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Left: Video Wall -->
+        <div id="video-wall">
+            <!-- Row 1 -->
+            <div class="video-cell">
+                <div class="video-wrapper" id="wrapper1">
+                    <video id="video1" muted playsinline loop autoplay></video>
+                </div>
+                <div class="video-label">MEGA</div>
+            </div>
+            <div class="video-cell">
+                <div class="video-wrapper" id="wrapper2">
+                    <video id="video2" muted playsinline loop autoplay></video>
+                </div>
+                <div class="video-label">OPEN</div>
+            </div>
+            <!-- Row 2 -->
+            <div class="video-cell">
+                <div class="video-wrapper" id="wrapper3">
+                    <video id="video3" muted playsinline loop autoplay></video>
+                </div>
+                <div class="video-label">SKAI</div>
+            </div>
+            <div class="video-cell">
+                <div class="video-wrapper" id="wrapper4">
+                    <video id="video4" muted playsinline loop autoplay></video>
+                </div>
+                <div class="video-label">ALPHA</div>
+            </div>
+            <!-- Row 3 -->
+            <div class="video-cell">
+                <div class="video-wrapper" id="wrapper5">
+                    <video id="video5" muted playsinline loop autoplay></video>
+                </div>
+                <div class="video-label">STAR</div>
+            </div>
+            <div class="video-cell">
+                <div class="video-wrapper" id="wrapper6">
+                    <video id="video6" muted playsinline loop autoplay></video>
+                </div>
+                <div class="video-label">ERT NEWS</div>
+            </div>
+        </div>
+        <!-- Right: News Feed with auto-refreshing iframe -->
+        <div id="news-feed">
+            <div class="iframe-container">
+                <iframe
+                    id="news-iframe"
+                    src="https://www.flash.gr/roi-eidiseon"
+                    sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+                    referrerpolicy="no-referrer"
+                ></iframe>
+            </div>
+        </div>
+        <script>
+            // Auto-refresh the news iframe every 15 seconds
+            const newsIframe = document.getElementById("news-iframe");
+            setInterval(() => {
+                newsIframe.src = "https://www.flash.gr/roi-eidiseon?" + Date.now();
+            }, 15000);
+
+            /* ============================================================
+             * PLAYER CONFIGURATION
+             * Types supported: "hls", "youtube", "vindral"
+             * ============================================================ */
+            const PLAYERS = [
+                {
+                    type: "vindral",
+                    src: "https://player.vindral.com/?core.channelId=alteregomedia_megatv1_ci_6cc490c7-e5c6-486b-acf0-9bb9c20fa670&core.minBufferTime=2000&player.aspectRatio=16:9",
+                },
+                { type: "hls", src: "https://liveopen.siliconweb.com/openTvLive/liveopen/chunks.m3u8" },
+                {
+                    type: "hls",
+                    src: "https://skai-live.siliconweb.com/media/cambria4/index_media_bitrate600K_avc1_mp4a.m3u8",
+                },
+                {
+                    type: "hls",
+                    src: "https://alphatvlive2.siliconweb.com/alphatvlive/live_abr/alphatvlive/live_480p/chunks.m3u8",
+                },
+                { type: "hls", src: "https://livestar.siliconweb.com/media/star4/star4low.m3u8" },
+                {
+                    type: "hls",
+                    src: "https://ert-live.siliconweb.com/bpk-tv/ERTNews/default/ERTNews-audio_210600_gre=210400-video=2089200.m3u8",
+                },
+            ];
+
+            // ---- Initialise each player ----
+            PLAYERS.forEach((cfg, i) => {
+                const slot = i + 1;
+                const videoId = "video" + slot;
+                const wrapper = document.getElementById("wrapper" + slot);
+
+                if (!wrapper) return;
+
+                // =========================
+                // VINDRAL PLAYER
+                // =========================
+                if (cfg.type === "vindral") {
+                    wrapper.innerHTML = "";
+
+                    const iframe = document.createElement("iframe");
+                    iframe.src = cfg.src;
+                    iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+                    iframe.setAttribute("allowfullscreen", "");
+                    iframe.setAttribute("frameborder", "0");
+
+                    iframe.style.width = "100%";
+                    iframe.style.height = "100%";
+                    iframe.style.border = "none";
+
+                    wrapper.appendChild(iframe);
+                }
+
+                // =========================
+                // YOUTUBE PLAYER
+                // =========================
+                else if (cfg.type === "youtube") {
+                    wrapper.innerHTML = "";
+
+                    const iframe = document.createElement("iframe");
+                    iframe.src =
+                        "https://www.youtube.com/embed/" +
+                        cfg.src +
+                        "?autoplay=1&mute=1&controls=0&iv_load_policy=3" +
+                        "&rel=0&modestbranding=1&showinfo=0&disablekb=1&playsinline=1";
+
+                    iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+                    iframe.setAttribute("allowfullscreen", "");
+                    iframe.setAttribute("frameborder", "0");
+
+                    iframe.style.width = "100%";
+                    iframe.style.height = "100%";
+                    iframe.style.border = "none";
+
+                    wrapper.appendChild(iframe);
+                }
+
+                // =========================
+                // HLS PLAYER
+                // =========================
+                else if (cfg.type === "hls") {
+                    const video = document.getElementById(videoId);
+                    if (!video) return;
+
+                    if (Hls.isSupported()) {
+                        const hls = new Hls({
+                            autoStartLoad: true,
+                            startPosition: -1,
+                            capLevelToPlayerSize: true,
+                            debug: false,
+                        });
+
+                        hls.loadSource(cfg.src);
+                        hls.attachMedia(video);
+
+                        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                            video.play().catch((e) => console.log("Autoplay prevented:", e));
+                        });
+
+                        hls.on(Hls.Events.ERROR, (event, data) => {
+                            if (data.fatal) {
+                                switch (data.type) {
+                                    case Hls.ErrorTypes.NETWORK_ERROR:
+                                        console.log("Fatal network error, trying to recover");
+                                        hls.startLoad();
+                                        break;
+                                    case Hls.ErrorTypes.MEDIA_ERROR:
+                                        console.log("Fatal media error, trying to recover");
+                                        hls.recoverMediaError();
+                                        break;
+                                    default:
+                                        hls.destroy();
+                                        break;
+                                }
+                            }
+                        });
+                    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+                        video.src = cfg.src;
+                        video.addEventListener("loadedmetadata", () => {
+                            video.play().catch((e) => console.log("Autoplay prevented:", e));
+                        });
+                    }
+                }
+            });
+        </script>
+    </body>
+</html>
